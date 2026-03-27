@@ -1,0 +1,119 @@
+1. What are the fundamental differences between the original ASP.NET and ASP.NET Core?
+ASP.NET Core : is the open source version of ASP.NET,that runs on macos,Linux,windows
+ASP.NET : The original ASP.NET was built for Windows and is tightly coupled with the .NET Framework.
+=========================================================================================================
+2. What does it mean for an API to be "Stateless"?
+The Stateless API is a system that does not store the user's state on the server; each request is completely separate from the others, and must contain within itself all the data and definitions necessary to process it without relying on previous requests.
+=========================================================================================================
+3. Break down the anatomy of an HTTP Request URL?
+Scheme : https:// – How data is encrypted.
+
+Host: www.myapp.com – The address of the server.
+
+Path: /api/data – The specific resource you are looking for.
+
+Query Strings: ?q=123&data – Key-value pairs used to filter or sort data.
+=========================================================================================================
+4. What are the primary HTTP Methods (Verbs) and their standard uses?
+GET : used to get from Api
+POST: used to create new records
+PUT: used to update existing records
+DELETE:used to delete records
+=========================================================================================================
+5. What is the role of Program.cs in an ASP.NET Core application?
+In ASP.NET Core, Program.cs is the entry point of your application. When the app starts, this file is responsible for:
+
+Building the Host: Setting up the web server .
+
+Registering Services: Configuring Dependency Injection ( adding databases or Swagger).
+
+The Middleware Pipeline: Defining the order in which requests are processed ( "Check auth first, then go to the controller").
+=========================================================================================================
+
+6. Why is Swagger/OpenAPI typically enabled only in the "Development" environment?
+
+Swagger (OpenAPI) provides a visual UI to explore and test your API. While it's great for developers, it's a security risk in Production for two main reasons:
+
+Information Leakage: It exposes your entire API surface area, showing attackers exactly which endpoints exist and what data they expect.
+
+Resource Usage: It adds unnecessary overhead to a live environment where you want maximum performance.
+
+=========================================================================================================
+
+What is the core concept of "Dependency Injection" (DI)?
+Dependency Injection is a design pattern used to achieve Inversion of Control (IoC) between classes and their dependencies.
+Without DI (Tight Coupling): Class A creates Class B. If B changes, A breaks.
+With DI (Loose Coupling): Class A asks for an Interface of B. An external container provides it.
+=========================================================================================================
+8. Explain the three Service Lifetimes in ASP.NET Core DI?
+Transient: A new instance is created every time it is requested. Best for lightweight, stateless services.
+Scoped: A single instance is created once per client request (HTTP Request). It is shared across components handling that specific request. Ideal for Database Contexts (DbContext).
+Singleton: A single instance is created the first time it is requested (or when the app starts) and lives for the entire lifetime of the application. Best for caching or configuration settings.
+=========================================================================================================
+9. Why is it a "Best Practice" to register services against an Interface rather than a concrete Class?
+Registering against an Interface provides several advantages:
+Loose Coupling: The consuming class doesn't need to know the implementation details; it only knows the "contract" (the interface).
+
+Easier Testing: You can easily swap the real service with a Mock/Fake service during Unit Testing.
+
+Flexibility: You can change the entire implementation (e.g., switching from SQL Server to MongoDB) by changing only one line in Program.cs without touching your business logic.
+=========================================================================================================
+10. What are the "Launch Profiles" found in launchSettings.json ?
+Launch Profiles are configurations that tell Visual Studio or the .NET CLI how to run your application during development.
+
+They define the Environment ( ASPNETCORE_ENVIRONMENT: "Development").
+
+They set the Application URL ( https://localhost:5001).
+
+Common profiles include IIS Express (standard Windows hosting) and the Project Profile (running directly via the Kestrel web server).
+=========================================================================================================
+11. How does JSON facilitate data exchange in APIs?
+JSON (JavaScript Object Notation) is the standard format for API data exchange because:
+
+Language Independent: It is a text-based format that almost every programming language (C#, Python, Java, JS) can parse easily.
+
+Lightweight: It has a very small footprint compared to XML, which saves bandwidth and increases speed.
+
+Human-Readable: It is easy for developers to read and debug during the development process.
+=========================================================================================================
+Question 1 - What is Dependency?
+تعني أن كلاس معين لا يمكنه أداء وظيفته بدون مساعدة كلاس آخر
+
+إيه المشاكل في الكود ده؟
+Tight Coupling: The OrderService is directly responsible for creating instances of SqlConnection, EmailSender, and FileLogger using the new keyword
+Difficult to Test: You cannot test the order logic without actually connecting to a database or sending a real email.
+
+=========================================================================================================
+What's the difference between A and B? Which one is better?
+Scenario A (Tight Coupling): The class creates its own dependency (new EmailService()). It is rigid and hard to modify.
+Scenario B (Loose Coupling): The class receives its dependency through the Constructor using an Interface.
+Scenario B is much better because it follows the Dependency Inversion Principle. It makes the code flexible, maintainable, and easy to unit-test by swapping real services with mocks.
+
+
+=========================================================================================================
+Question 3 - Constructor Injection
+What happens when a request is received?
+Request Recognition: The ASP.NET Core framework sees that ProductController requires a ProductService.
+
+Dependency Resolution: The DI Container checks Program.cs and finds that ProductService requires an IRepository.
+
+Object Creation: The container creates an instance of SqlRepository (the concrete class), injects it into the ProductService constructor, and then injects that service into the ProductController.
+
+Execution: The Add method is called, and the product is saved using the injected repository.
+
+=========================================================================================================
+Question 4 - DI Container Registration
+What is the output for each registration?
+Registration A (Transient): AreSameInstance = false. A new instance is created for every injection, so email1 and email2 are different objects.
+
+Registration B (Scoped): AreSameInstance = true. One instance is created per HTTP Request. Since both are in the same request, they are the same object.
+
+Registration C (Singleton): AreSameInstance = true. Only one instance is created for the entire application lifetime.
+
+=========================================================================================================
+Which implementation will Controller A receive?
+How many services will be injected into Controller B?
+
+Controller A (Single Injection): It will receive the last registered implementation, which is MailgunEmailService. In ASP.NET Core, the latest registration overrides previous ones for single injections.
+
+Controller B (Collection Injection): It will receive all three implementations (Smtp, SendGrid, and Mailgun) inside the IEnumerable<IEmailService>. This is useful when you want to perform an action using multiple providers simultaneously.
